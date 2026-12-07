@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_test_robots/flutter_test_robots.dart';
 
@@ -436,14 +436,13 @@ Future<void> _pumpScaffold(
   ValueChanged<List<TextEditingDelta>>? onUpdateEditingValueWithDeltas,
 ]) async {
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: BareBonesTextFieldWithInputClient(
-            initialValue: initialValue,
-            onPerformAction: onPerformAction,
-            onUpdateEditingValueWithDeltas: onUpdateEditingValueWithDeltas,
-          ),
+    WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      builder: (context, child) => Center(
+        child: BareBonesTextFieldWithInputClient(
+          initialValue: initialValue,
+          onPerformAction: onPerformAction,
+          onUpdateEditingValueWithDeltas: onUpdateEditingValueWithDeltas,
         ),
       ),
     ),
