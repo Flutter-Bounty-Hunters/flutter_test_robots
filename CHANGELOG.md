@@ -1,3 +1,7 @@
+## 1.2.1
+### December 6, 2026
+ * FIX: Uninstall simulated IME after every test in a teardown
+
 ## 1.2.0
 ### June 15, 2026
  * ADJUSTMENT: More IME behaviors added to IME simulator.
