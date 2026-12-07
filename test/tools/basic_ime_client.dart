@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../test_logging.dart';
 
@@ -150,7 +150,7 @@ class _BareBonesTextFieldWithInputClientState extends State<BareBonesTextFieldWi
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 48),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.black),
+          border: Border.all(color: const Color(0xFF000000)),
         ),
         child: GestureDetector(
           onTapUp: _onTextFieldTapUp,

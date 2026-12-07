@@ -1,23 +1,25 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Simulates the user interacting with a Scrollbar.
 extension ScrollbarInteractions on WidgetTester {
   /// Drag the scrollbar down by [delta] pixels.
   ///
-  /// By default, this method expects a single [Scrollbar] in the widget tree and
-  /// finds it `byType`. To specify one [Scrollbar] among many, pass a [finder].
+  /// By default, this method expects a single [RawScrollbar] (including Material
+  /// `Scrollbar` and `CupertinoScrollbar`) in the widget tree. To specify one
+  /// among many, pass a [finder].
   Future<void> dragScrollbarDown(double delta, [Finder? finder]) async {
     await _dragScrollbar(delta, finder);
   }
 
   /// Drag the scrollbar up by [delta] pixels.
   ///
-  /// By default, this method expects a single [Scrollbar] in the widget tree and
-  /// finds it `byType`. To specify one [Scrollbar] among many, pass a [finder].
+  /// By default, this method expects a single [RawScrollbar] (including Material
+  /// `Scrollbar` and `CupertinoScrollbar`) in the widget tree. To specify one
+  /// among many, pass a [finder].
   Future<void> dragScrollbarUp(double delta, [Finder? finder]) async {
     await _dragScrollbar(-delta, finder);
   }
@@ -27,11 +29,12 @@ extension ScrollbarInteractions on WidgetTester {
   /// A positive [delta] scrolls down or right, depending on the scrollbar's orientation,
   /// and a negative [delta] scrolls up or left.
   ///
-  /// By default, this method expects a single [Scrollbar] in the widget tree and
-  /// finds it `byType`. To specify one [Scrollbar] among many, pass a [finder].
+  /// By default, this method expects a single [RawScrollbar] (including Material
+  /// `Scrollbar` and `CupertinoScrollbar`) in the widget tree. To specify one
+  /// among many, pass a [finder].
   Future<void> _dragScrollbar(double delta, [Finder? finder]) async {
     // Find where the scrollbar's thumb sits.
-    final thumbRect = _findThumbRect(finder ?? find.byType(Scrollbar));
+    final thumbRect = _findThumbRect(finder ?? find.byWidgetPredicate((widget) => widget is RawScrollbar));
     final thumbOffset = thumbRect.center;
 
     final testPointer = TestPointer(1, PointerDeviceKind.mouse);
