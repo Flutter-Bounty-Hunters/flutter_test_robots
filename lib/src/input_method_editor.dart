@@ -45,6 +45,10 @@ class ImeSimulator {
   /// This is optional. Calls that don't pass a [Finder] or [GetDeltaTextInputClient]
   /// install the simulated IME automatically before targeting the active text
   /// input client.
+  ///
+  /// Automatically registers a test tear-down callback to restore Flutter's default
+  /// platform text input control when the current test ends. Call [uninstall] explicitly
+  /// if you need to restore it earlier during a test.
   void install({
     Map<String, String> expansions = const {},
     Map<String, String> autocorrects = const {},
@@ -56,6 +60,10 @@ class ImeSimulator {
   }
 
   /// Restores Flutter's default platform text input control.
+  ///
+  /// This is called automatically on test tear-down whenever the simulated IME is
+  /// installed, but can also be called explicitly to restore the platform control
+  /// earlier in a test.
   void uninstall() {
     _inputControl.uninstall();
   }
@@ -674,6 +682,7 @@ class _SimulatedImeTextInputControl with TextInputControl {
 
     TextInput.setInputControl(this);
     _isInstalled = true;
+    addTearDown(uninstall);
   }
 
   void uninstall() {

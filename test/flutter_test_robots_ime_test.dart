@@ -103,7 +103,6 @@ void main() {
     group("installation timing >", () {
       testWidgets("can be installed before a client receives focus", (tester) async {
         tester.ime.install();
-        addTearDown(tester.ime.uninstall);
         await _pumpScaffold(tester);
 
         expect(tester.ime.isInstalled, isTrue);
@@ -120,7 +119,6 @@ void main() {
       testWidgets("can be installed after a client receives focus", (tester) async {
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-        addTearDown(tester.ime.uninstall);
 
         expect(tester.ime.isInstalled, isFalse);
         expect(tester.ime.hasActiveClient, isFalse);
@@ -133,10 +131,52 @@ void main() {
       });
     });
 
+    group("automatic tear down >", () {
+      testWidgets("installs implicitly during a test without manual uninstall", (tester) async {
+        await _pumpScaffold(tester);
+        await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
+
+        await tester.ime.typeText("abc");
+
+        expect(tester.ime.isInstalled, isTrue);
+      });
+
+      testWidgets("restores platform TextInputControl before the next test", (tester) async {
+        expect(tester.ime.isInstalled, isFalse);
+
+        await _pumpScaffold(tester);
+        await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
+        await tester.pump();
+
+        // When no custom TextInputControl is installed, Flutter sends the client's real
+        // inputType (TextInputType.text) instead of overriding it to TextInputType.none.
+        final setClientCall = tester.testTextInput.log.lastWhere(
+          (call) => call.method == "TextInput.setClient",
+        );
+        final config = (setClientCall.arguments as List)[1] as Map<String, dynamic>;
+        final inputType = config["inputType"] as Map<String, dynamic>;
+        expect(inputType["name"], "TextInputType.text");
+      });
+
+      testWidgets("supports explicit uninstall and reinstall within the same test", (tester) async {
+        tester.ime.install();
+        expect(tester.ime.isInstalled, isTrue);
+
+        tester.ime.uninstall();
+        expect(tester.ime.isInstalled, isFalse);
+
+        tester.ime.install();
+        expect(tester.ime.isInstalled, isTrue);
+      });
+
+      testWidgets("restores platform TextInputControl after explicit uninstall and reinstall", (tester) async {
+        expect(tester.ime.isInstalled, isFalse);
+      });
+    });
+
     testWidgets("types characters", (tester) async {
       await _pumpScaffold(tester);
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.typeText("Abc💙");
 
@@ -149,7 +189,6 @@ void main() {
     testWidgets("types known accented characters", (tester) async {
       await _pumpScaffold(tester);
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       const accentedText = "áÁéÉíÍóÓúÚýÝ àÀèÈìÌòÒùÙ âÂêÊîÎôÔûÛ ãÃñÑõÕ äÄëËïÏöÖüÜÿŸ";
       await tester.ime.typeText(accentedText);
@@ -171,7 +210,6 @@ void main() {
           },
         );
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-        addTearDown(tester.ime.uninstall);
 
         await tester.ime.typeText("caf");
         deltaBatches.clear();
@@ -208,7 +246,6 @@ void main() {
           },
         );
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-        addTearDown(tester.ime.uninstall);
 
         await tester.ime.typeText("caf");
         deltaBatches.clear();
@@ -235,7 +272,6 @@ void main() {
         ),
       );
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.backspace();
 
@@ -251,7 +287,6 @@ void main() {
         ),
       );
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.delete();
 
@@ -268,7 +303,6 @@ void main() {
         },
       );
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.pressAction(TextInputAction.search);
 
@@ -284,7 +318,6 @@ void main() {
         ),
       );
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.acceptTextReplacementSuggestion(
         replacedRange: const TextRange(start: 0, end: 3),
@@ -302,7 +335,6 @@ void main() {
             "teh": "the",
           },
         );
-        addTearDown(tester.ime.uninstall);
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
 
@@ -319,7 +351,6 @@ void main() {
             "omw": "On my way!",
           },
         );
-        addTearDown(tester.ime.uninstall);
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
 
@@ -333,7 +364,6 @@ void main() {
       testWidgets("leaves words unchanged without configured replacements", (tester) async {
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-        addTearDown(tester.ime.uninstall);
 
         await tester.ime.typeText("omw ");
 
@@ -351,7 +381,6 @@ void main() {
             "idk": "I do know",
           },
         );
-        addTearDown(tester.ime.uninstall);
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
 
@@ -373,7 +402,6 @@ void main() {
             "teh": "the",
           },
         );
-        addTearDown(tester.ime.uninstall);
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
 
@@ -391,7 +419,6 @@ void main() {
       testWidgets("accepts dictation text", (tester) async {
         await _pumpScaffold(tester);
         await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-        addTearDown(tester.ime.uninstall);
 
         // TODO: Call a simulator API that represents accepting text recognized by dictation.
 
@@ -410,7 +437,6 @@ void main() {
         ),
       );
       await tester.tap(find.byType(BareBonesTextFieldWithInputClient));
-      addTearDown(tester.ime.uninstall);
 
       await tester.ime.sendDeltas(
         const [
